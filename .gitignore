@@ -1,0 +1,7 @@
+.vscode/
+.idea/
+.venv/
+
+# ignore .env files (except example env files)
+.env*
+!.env*.example

@@ -1,0 +1,20 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      target: prod
+
+
+  db:
+  volumes:
+    - ./docker/mysql/init/:/docker-entrypoint-initdb.d
+    - mysql_data_prod:/var/lib/mysql 
+
+
+  redis:
+    volumes:
+      - redis_data_prod:/data
+  
+volumes:
+  mysql_data_prod:
+  redis_data_prod:

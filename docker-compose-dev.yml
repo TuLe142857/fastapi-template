@@ -1,0 +1,59 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      target: dev
+    volumes:
+      - ./backend/app:/app/app
+    ports:
+      - "8000:${BACKEND_PORT_EXTERNAL:-8000}"
+    develop:
+      watch:
+        - action: rebuild
+          path: ./venv.dev
+
+  celery_worker:
+    build:
+      context: ./backend
+      target: dev
+    volumes:
+      - ./backend/app:/app/app
+
+  db:
+    ports:
+      - "3306:${MYSQL_PORT_EXTERNAL:-3306}"
+    volumes:
+      - ./docker/mysql/init/:/docker-entrypoint-initdb.d
+      - mysql_data_dev:/var/lib/mysql 
+
+  redis:
+    volumes:
+      - redis_data_dev:/data
+    ports:
+      - "6379:${REDIS_PORT_EXTERNAL:-6379}"
+  
+  redis-insight: 
+    image: redis/redisinsight:latest
+    restart: unless-stopped
+    volumes:
+      - redisinsight_data_dev:/data
+    ports:
+      - "5540:${REDIS_INSIGHT_PORT_EXTERNAL:-5540}"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  minio:
+    volumes:
+      - minio_data_dev:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    
+volumes:
+  mysql_data_dev:
+  redis_data_dev:
+  redisinsight_data_dev:
+  minio_data_dev:
